@@ -1,0 +1,44 @@
+services:
+  authdb:
+    image: postgres:18.3
+    restart: always
+
+    environment:
+      POSTGRES_DB: authdb
+      POSTGRES_USER: authdb_user
+      POSTGRES_PASSWORD: authdb_password
+    ports:
+      - "5432:5432"
+
+  rabbitmq:
+    image: rabbitmq:4.2.5-alpine
+    restart: always
+
+    environment:
+      RABBITMQ_DEFAULT_USER: ayoub
+      RABBITMQ_DEFAULT_PASS: password
+
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  api_gateway:
+    build: ./api_gateway
+    ports:
+      - "8080:8080"
+    develop:
+      watch:
+        - action: rebuild
+          path: ./api_gateway
+
+  auth-service:
+    build: ./auth
+    depends_on:
+      - authdb
+    ports:
+      - "8081:8080"
+
+    develop:
+      watch:
+        - action: rebuild
+          path: ./auth
